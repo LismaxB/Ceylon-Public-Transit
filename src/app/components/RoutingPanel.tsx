@@ -29,7 +29,12 @@ const RoutingPanel: React.FC<RoutingProps> = ({ map, selectedBus }) => {
   const [selectedRoute, setSelectedRoute] = useState<string | null>(null);
   const [waypoints, setWaypoints] = useState<L.LatLng[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const [currentBus, setCurrentBus] = useState<Bus | null>(null);
+  const [busData, setBusData] = useState<Bus | null>(null);
+
+  const currentBus = busData?.id === selectedBus?.bus_id ? busData : null;
+  const routeName =
+    selectedBus?.Routes?.route_name ||
+    routes.find((route) => route.route_id === selectedBus?.route_id)?.route_name;
 
   useEffect(() => {
     // Fetch routes from Supabase
@@ -121,6 +126,7 @@ const RoutingPanel: React.FC<RoutingProps> = ({ map, selectedBus }) => {
 
   useEffect(() => {
     if (!selectedBus) return;
+    let cancelled = false;
     async function fetchBusData() {
       if (!selectedBus) return;
       const { data, error } = await supabase
@@ -129,13 +135,15 @@ const RoutingPanel: React.FC<RoutingProps> = ({ map, selectedBus }) => {
         .eq("id", selectedBus.bus_id)
         .maybeSingle();
 
+      if (cancelled) return;
       if (error) console.log("Error fetching bus data", error);
-      setCurrentBus(data);
+      setBusData(data);
     }
     fetchBusData();
 
     return () => {
-      setCurrentBus(null);
+      cancelled = true;
+      setBusData(null);
     };
   }, [selectedBus]);
 
@@ -228,6 +236,7 @@ const RoutingPanel: React.FC<RoutingProps> = ({ map, selectedBus }) => {
             <p className={styles.routeBadge}>
               {currentBus.private ? <span>Private</span> : <span>CTB</span>}
             </p>
+            <p className={styles.routeBadge}>Route: {routeName || "N/A"}</p>
             <p className={styles.routeBadge}>Bus Type: {currentBus.bus_type}</p>
           </div>
         </div>
