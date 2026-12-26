@@ -18,7 +18,7 @@ export interface Bus {
 
 export interface RoutingProps {
   map: L.Map | null;
-  selectedBus: Bus | null;
+  selectedBus: (Bus & { Routes?: { route_name: string } | null }) | null;
 }
 export interface MapProps {
   posix: LatLngExpression | LatLngTuple;
